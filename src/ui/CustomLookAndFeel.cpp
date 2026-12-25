@@ -56,7 +56,8 @@ void CustomLookAndFeel::drawButtonBackground (Graphics& g, Button& button, const
     }
 
     if (tag != "leftPattern" && tag != "rightPattern" && tag != "pattern") {
-        LookAndFeel_V4::drawButtonBackground(g, button, backgroundColour, isMouseOverButton, isButtonDown);
+        // the button of a message box: its text has the background's colour otherwise
+        LookAndFeel_V4::drawButtonBackground(g, button, backgroundColour.darker(0.8f), isMouseOverButton, isButtonDown);
         return;
     }
 

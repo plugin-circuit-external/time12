@@ -72,6 +72,7 @@ public:
     void rotate(double x);
     void doublePattern();
     void clear();
+    void setPoints(std::vector<PPoint> newPoints); // replaces all points, safe while the audio thread builds segments
     void buildSegments();
     std::vector<Segment> getSegments();
     void loadSine();

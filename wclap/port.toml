@@ -1,0 +1,28 @@
+title = "TIME-12"
+description = "Delay modulator with drawn patterns for stutter, tape stop, scratch and pitch effects"
+authors = ["tilr"]
+license = "GPL-3.0-only"
+
+[upstream]
+repository = "https://github.com/tiagolr/time12"
+commit = "cb86fd616c10b8368119b01bcdcabc1654899031"
+changes = "Built for WebAssembly, with the editor as a separate web module."
+
+[[component]]
+name = "Ubuntu"
+kind = "font"
+license = "Ubuntu-font-1.0"
+url = "https://design.ubuntu.com/font"
+copyright = ["Copyright 2011 Canonical Ltd."]
+paths = ["resources/Ubuntu-Medium.ttf"]
+notice = ["kit:licenses/fonts/Ubuntu-font-1.0.txt"]
+
+# Named in a comment of the source
+[[component]]
+name = "SimpleSide"
+license = "GPL-3.0-or-later"
+url = "https://github.com/KottV/SimpleSide"
+copyright = ["Copyright © 2017 Armando Montanez"]
+note = "the curve between two points (get_y_curve) is based on its SSCurve.cpp"
+paths = ["src/dsp/Pattern.cpp"]
+notice = ["wclap/licenses/SimpleSide.txt"]

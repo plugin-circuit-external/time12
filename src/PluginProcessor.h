@@ -246,6 +246,7 @@ public:
     void togglePaintMode();
     void toggleSequencerMode();
     Pattern* getPaintPatern(int index);
+    Pattern* getPattern(int index) { return patterns[index]; }
     void setViewPattern(int index);
     void setPaintTool(int index);
     void restorePaintPatterns();

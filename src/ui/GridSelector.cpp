@@ -64,6 +64,7 @@ void GridSelector::mouseDown(const juce::MouseEvent& e)
     auto menuPos = localPointToGlobal(getLocalBounds().getBottomLeft());
 
     menu.showMenuAsync(PopupMenu::Options()
+        .withTargetComponent(*this)
         .withTargetScreenArea({menuPos.getX(), menuPos.getY(), 1, 1}),
         [this](int result) {
             if (result == 0) return;

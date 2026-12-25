@@ -497,6 +497,7 @@ void TIME12AudioProcessorEditor::parameterChanged (const juce::String& parameter
 void TIME12AudioProcessorEditor::toggleUIComponents()
 {
     patterns[audioProcessor.pattern->index].get()->setToggleState(true, dontSendNotification);
+    pointMenu.setSelectedId(audioProcessor.pointMode + 1, dontSendNotification); // may have come with a state
     auto trigger = (int)audioProcessor.params.getRawParameterValue("trigger")->load();
     auto triggerColor = trigger == 0 ? COLOR_ACTIVE : trigger == 1 ? COLOR_MIDI : COLOR_AUDIO;
     triggerMenu.setColour(ComboBox::arrowColourId, Colour(triggerColor));

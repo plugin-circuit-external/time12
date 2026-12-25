@@ -225,6 +225,7 @@ void SettingsButton::mouseDown(const juce::MouseEvent& e)
 	menu.addSubMenu("Load", load);
 	menu.addItem(1000, "About");
 	menu.showMenuAsync(PopupMenu::Options()
+		.withTargetComponent(*this)
 		.withTargetScreenArea({menuPos.getX() -110, menuPos.getY(), 1, 1}),
 		[this](int result) {
 			if (result == 0) return;

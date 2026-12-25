@@ -65,7 +65,7 @@ SequencerWidget::SequencerWidget(TIME12AudioProcessor& p) : audioProcessor(p)
 		PopupMenu menu;
 		menu.addItem(1, "Random All");
 		Point<int> pos = localPointToGlobal(randomMenuBtn.getBounds().getTopRight());
-		menu.showMenuAsync(PopupMenu::Options().withTargetScreenArea({ pos.getX(), pos.getY(), 1, 1 }), [this](int result) {
+		menu.showMenuAsync(PopupMenu::Options().withTargetComponent(*this).withTargetScreenArea({ pos.getX(), pos.getY(), 1, 1 }), [this](int result) {
 			if (result == 1) {
 				auto snap = audioProcessor.sequencer->cells;
 				audioProcessor.sequencer->clear(EditMax);

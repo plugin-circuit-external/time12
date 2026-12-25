@@ -1000,7 +1000,7 @@ void TIME12AudioProcessor::processBlockByType (AudioBuffer<FloatType>& buffer, j
     }), midiIn.end());
 
     // update outputs with last envelope value at the start of the block
-    if (outputCC > 0) {
+    if (outputCC > 0 && producesMidi()) {
         auto val = (int)std::round(ypos*127.0);
         if (bipolarCC) val -= 64;
         auto cc = MidiMessage::controllerEvent(outputCCChan + 1, outputCC-1, val);
@@ -1175,7 +1175,7 @@ void TIME12AudioProcessor::processBlockByType (AudioBuffer<FloatType>& buffer, j
             xpos -= std::floor(xpos);
 
             // send output midi notes on audio trigger hit
-            if (hit && outputATMIDI > 0) {
+            if (hit && outputATMIDI > 0 && producesMidi()) {
                 auto noteOn = MidiMessage::noteOn(1, outputATMIDI - 1, (float)hitamp);
                 midiMessages.addEvent(noteOn, sample);
 
@@ -1253,7 +1253,11 @@ bool TIME12AudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* TIME12AudioProcessor::createEditor()
 {
+#if TIME12_HEADLESS
+    return nullptr; // the editor runs elsewhere, e.g. in a WebCLAP's page
+#else
     return new TIME12AudioProcessorEditor (*this);
+#endif
 }
 
 //==============================================================================
@@ -1280,7 +1284,7 @@ void TIME12AudioProcessor::getStateInformation (juce::MemoryBlock& destData)
     state.setProperty("anoise", anoise, nullptr);
     state.setProperty("audioIgnoreHitsWhilePlaying", audioIgnoreHitsWhilePlaying, nullptr);
     state.setProperty("linkSeqToGrid", linkSeqToGrid, nullptr);
-    state.setProperty("currpattern", pattern->index + 1, nullptr);
+    state.setProperty("currpattern", queuedPattern ? queuedPattern : pattern->index + 1, nullptr); // a queued pattern may wait for audio
     state.setProperty("midiTriggerChn", midiTriggerChn, nullptr);
 
 
@@ -1380,7 +1384,7 @@ void TIME12AudioProcessor::setStateInformation (const void* data, int sizeInByte
             int shape, lshape;
             while (iss >> shape >> lshape >> cell.ptool >> cell.invertx
                 >> cell.minx >> cell.maxx >> cell.miny >> cell.maxy >> cell.tenatt
-                >> cell.skew >> cell.tenrel)
+                >> cell.tenrel >> cell.skew)
             {
                 cell.shape = static_cast<CellShape>(shape);
                 cell.lshape = static_cast<CellShape>(lshape);

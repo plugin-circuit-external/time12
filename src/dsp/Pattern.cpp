@@ -153,6 +153,15 @@ void Pattern::clear()
     incrementVersion();
 }
 
+void Pattern::setPoints(std::vector<PPoint> newPoints)
+{
+    {
+        std::lock_guard<std::mutex> lock(pointsmtx);
+        points.swap(newPoints);
+    }
+    incrementVersion();
+}
+
 void Pattern::buildSegments()
 {
     std::vector<PPoint> pts;
