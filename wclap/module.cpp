@@ -7,6 +7,8 @@
 
 #include <clap/plugin-features.h>
 
+#include <atomic>
+
 #include "sync.h"
 
 namespace
@@ -48,8 +50,6 @@ struct Page final : wclap_juce::PageExtension
             else if (pattern >= 1 && pattern <= numPatterns)
             {
                 p.queuePattern (pattern);
-                lastPosition = p.beatPos;
-                lastMoved = juce::Time::getMillisecondCounter();
                 pageEditedState = true;
             }
         }
@@ -94,31 +94,44 @@ struct Page final : wclap_juce::PageExtension
         }
     }
 
-    /** The audio thread switches to a queued pattern. While the host doesn't process, nobody would. */
+    bool needsMainThread (juce::AudioProcessor&) const noexcept override
+    {
+        ++numBlocks;
+        return false;
+    }
+
+    /** The audio thread switches to a queued pattern, at once or in time. While the host doesn't process, nobody would. */
     void runMainThread (juce::AudioProcessor& processor) override
     {
         auto& p = get (processor);
         const auto now = juce::Time::getMillisecondCounter();
-        const auto position = p.beatPos; // moves with every sample, also while the transport is stopped
 
-        if (position != lastPosition || p.queuedPattern == 0)
+        if (const auto blocks = numBlocks.load(); blocks != lastBlocks || p.queuedPattern == 0)
         {
-            lastPosition = position;
-            lastMoved = now;
+            lastBlocks = blocks;
+            lastBlockTime = now;
         }
-        else if (now - lastMoved > 300)
-        {
-            const juce::ScopedLock lock (p.getCallbackLock());
 
-            if (p.beatPos == position && p.queuedPattern != 0)
-                switchPattern (p, p.queuedPattern - 1);
-        }
+        if (p.queuedPattern == 0 || now - lastBlockTime < 300)
+            return;
+
+        // A block that starts now is silent instead of waiting. One that has just ended may have switched
+        const juce::ScopedLock lock (p.getCallbackLock());
+
+        if (p.queuedPattern == 0 || numBlocks.load() != lastBlocks)
+            return;
+
+        switchPattern (p, p.queuedPattern - 1);
+
+        if (std::exchange (p.queuedMidiTrigger, false))
+            p.startMidiTrigger();
     }
 
     bool sendAll = false;
     std::vector<float> levels, sentWaves;
-    double lastPosition = -1.0;
-    juce::uint32 lastMoved = 0;
+    mutable std::atomic<uint32_t> numBlocks { 0 }; // counted by the audio thread
+    uint32_t lastBlocks = 0;
+    juce::uint32 lastBlockTime = 0;
 };
 } // namespace
 
