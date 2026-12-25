@@ -1000,7 +1000,7 @@ void TIME12AudioProcessor::processBlockByType (AudioBuffer<FloatType>& buffer, j
     }), midiIn.end());
 
     // update outputs with last envelope value at the start of the block
-    if (outputCC > 0 && producesMidi()) {
+    if (outputCC > 0) {
         auto val = (int)std::round(ypos*127.0);
         if (bipolarCC) val -= 64;
         auto cc = MidiMessage::controllerEvent(outputCCChan + 1, outputCC-1, val);
@@ -1175,7 +1175,7 @@ void TIME12AudioProcessor::processBlockByType (AudioBuffer<FloatType>& buffer, j
             xpos -= std::floor(xpos);
 
             // send output midi notes on audio trigger hit
-            if (hit && outputATMIDI > 0 && producesMidi()) {
+            if (hit && outputATMIDI > 0) {
                 auto noteOn = MidiMessage::noteOn(1, outputATMIDI - 1, (float)hitamp);
                 midiMessages.addEvent(noteOn, sample);
 

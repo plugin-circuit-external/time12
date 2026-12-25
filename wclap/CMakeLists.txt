@@ -8,11 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CIRCUIT_FORGE "${CMAKE_CURRENT_LIST_DIR}/../../circuit-forge" CACHE PATH "circuit-forge checkout")
 
-# The kit has no MIDI output, so the plugin makes no messages for one
 set(CIRCUIT_FORGE_JUCE_DEFINITIONS
     JucePlugin_Name="TIME-12" JucePlugin_Desc="TIME-12" JucePlugin_Manufacturer="Tilr"
     JucePlugin_VersionString="${PROJECT_VERSION}" JucePlugin_IsSynth=0 JucePlugin_WantsMidiInput=1
-    JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0 JucePlugin_EditorRequiresKeyboardFocus=0)
+    JucePlugin_ProducesMidiOutput=1 JucePlugin_IsMidiEffect=0 JucePlugin_EditorRequiresKeyboardFocus=0)
 include("${CIRCUIT_FORGE}/cmake/circuit-forge-juce.cmake")
 
 set(ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
