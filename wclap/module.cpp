@@ -41,9 +41,15 @@ struct Page final : wclap_juce::PageExtension
             int32_t pattern;
             std::memcpy (&pattern, payload, sizeof (pattern));
 
-            if (pattern >= 1 && pattern <= numPatterns)
+            if (pattern >= 1 && pattern <= numPatterns && pattern == p.queuedPattern)
+            {
+                runMainThread (processor); // the page got no answer
+            }
+            else if (pattern >= 1 && pattern <= numPatterns)
             {
                 p.queuePattern (pattern);
+                lastPosition = p.beatPos;
+                lastMoved = juce::Time::getMillisecondCounter();
                 pageEditedState = true;
             }
         }

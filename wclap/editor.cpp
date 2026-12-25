@@ -69,6 +69,7 @@ struct App
     std::optional<Bytes> newSession, newView, newShared;          // from the module, for the next frame
     std::vector<float> values;                                    // of the parameters, when onSlider() last ran
     int knownQueue = 0;
+    double now = 0.0, queuedSince = 0.0, lastStatus = 0.0; // ms, of the page's frames
     bool stateLoaded = false;
     float shownScale = 1.0f;
     int lastWidth = 0, lastHeight = 0;
@@ -141,6 +142,7 @@ void receiveFrame (protocol::uint8 type, const protocol::uint8* payload, size_t 
     {
         Status now;
         std::memcpy (&now, payload, sizeof (now));
+        app->lastStatus = app->now;
         p.xenv = now.x;
         p.yenv = now.y;
         p.drawSeek = now.drawSeek != 0;
@@ -236,7 +238,19 @@ void sendChanges()
         app->bridge->sendPluginFrame (queue, &pattern, sizeof (pattern));
     }
 
+    if (p.queuedPattern != app->knownQueue)
+        app->queuedSince = app->now;
+
     app->knownQueue = p.queuedPattern;
+
+    // Neither audio nor a timer runs in the host: the module only gets to act when a message arrives
+    if (p.queuedPattern != 0 && app->now - juce::jmax (app->queuedSince, app->lastStatus) > 500.0)
+    {
+        const auto pattern = (int32_t) p.queuedPattern;
+        app->bridge->sendPluginFrame (queue, &pattern, sizeof (pattern));
+        switchPattern (p, pattern - 1);
+        app->knownQueue = 0;
+    }
 }
 } // namespace
 
@@ -267,7 +281,15 @@ EMSCRIPTEN_KEEPALIVE int wclap_ui_init (double pixelRatio)
     app->processor->prepareToPlay (48000.0, 512);
 
     app->bridge = std::make_unique<juce::webclap::ProcessorBridge> (*app->processor, sendToHost);
-    app->bridge->onRemoteState = [] { app->stateLoaded = true; };
+    app->bridge->onRemoteState = []
+    {
+        // Loading queues the state's pattern for processBlock. If the module's waits too, its status says so.
+        if (auto& p = *app->processor; p.queuedPattern != 0)
+            switchPattern (p, p.queuedPattern - 1);
+
+        app->knownQueue = 0;
+        app->stateLoaded = true;
+    };
     app->bridge->onPluginFrame = receiveFrame;
     app->bridge->sendHello();
     return 1;
@@ -278,6 +300,8 @@ EMSCRIPTEN_KEEPALIVE int wclap_ui_frame (double timeMs)
 {
     if (app == nullptr)
         return 0;
+
+    app->now = timeMs;
 
     if (app->startTime < 0)
         app->startTime = timeMs;
