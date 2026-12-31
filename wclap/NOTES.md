@@ -56,3 +56,5 @@ The page's window has a handle in its lower right corner, as it has no border to
 
 - The curve between two points is based on SimpleSide (GPL-3.0-or-later), as a comment in `Pattern.cpp` says.
 - The font is Ubuntu Medium (Ubuntu font licence).
+- `Filter` is a port of a part of `Effects/Tale/rbj_filter.jsfx-inc` in [TaleTN/JSFX](https://github.com/TaleTN/JSFX), Copyright (C)
+  2012-2022 Theo Niessink (WTFPL 2).
